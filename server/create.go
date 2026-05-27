@@ -593,6 +593,25 @@ func createModel(r api.CreateRequest, name model.Name, baseLayers []*layerGGML, 
 		return err
 	}
 
+	if r.Parameters != nil {
+		if numCtx, ok := r.Parameters["num_ctx"]; ok {
+			switch v := numCtx.(type) {
+			case float64:
+				if v > 0 {
+					config.ContextLen = int(v)
+				}
+			case int:
+				if v > 0 {
+					config.ContextLen = v
+				}
+			case int64:
+				if v > 0 {
+					config.ContextLen = int(v)
+				}
+			}
+		}
+	}
+
 	layers, err = setMessages(layers, r.Messages)
 	if err != nil {
 		return err

@@ -553,6 +553,33 @@ func TestCreateMergeParameters(t *testing.T) {
 	}
 }
 
+func TestCreateNumCtxUpdatesConfigContextLen(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	p := t.TempDir()
+	t.Setenv("OLLAMA_MODELS", p)
+	var s Server
+
+	_, digest := createBinFile(t, nil, nil)
+	w := createRequest(t, s.CreateHandler, api.CreateRequest{
+		Name:  "test-numctx",
+		Files: map[string]string{"test.gguf": digest},
+		Parameters: map[string]any{
+			"num_ctx": 32768,
+		},
+		Stream: &stream,
+	})
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status code 200, actual %d", w.Code)
+	}
+
+	cfg := readCreatedModelConfig(t, "test-numctx")
+	if cfg.ContextLen != 32768 {
+		t.Errorf("expected ContextLen=32768, got %d", cfg.ContextLen)
+	}
+}
+
 func TestCreateReplacesMessages(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
